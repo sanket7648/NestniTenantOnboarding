@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -63,28 +63,39 @@
       transition: all 0.3s ease;
     }
 
-    /* Directional arrow bounce */
-    @keyframes arrowBounceLeft {
-      0%, 100% { transform: translateX(0); }
-      50% { transform: translateX(-7px); }
-    }
-    @keyframes arrowBounceRight {
-      0%, 100% { transform: translateX(0); }
-      50% { transform: translateX(6px); }
-    }
-    @keyframes arrowBounceDown {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(6px); }
-    }
-    @keyframes arrowBounceUp {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
+    @keyframes connectorFlow {
+      to { stroke-dashoffset: -14; }
     }
 
-    .anim-bounce-left { animation: arrowBounceLeft 1.1s infinite ease-in-out; }
-    .anim-bounce-right { animation: arrowBounceRight 1.1s infinite ease-in-out; }
-    .anim-bounce-down { animation: arrowBounceDown 1.1s infinite ease-in-out; }
-    .anim-bounce-up { animation: arrowBounceUp 1.1s infinite ease-in-out; }
+    .callout-connector {
+      animation: connectorFlow 1.1s linear infinite;
+    }
+
+    .callout-oval {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: max-content;
+      max-width: min(220px, calc(100vw - 56px));
+      min-height: 58px;
+      padding: 14px 22px 12px;
+      border: 2px dotted rgba(255, 255, 255, 0.95);
+      border-radius: 9999px;
+      background-color: var(--callout-fill);
+      filter: drop-shadow(0 3px 4px rgba(16, 42, 46, 0.24));
+    }
+
+    .callout-oval.callout-top-left {
+      width: 132px;
+      padding: 10px 8px;
+    }
+
+    .callout-copy {
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
 
     /* Screen transition */
     @keyframes screenFadeSlide {
@@ -168,8 +179,8 @@
           <!-- Content injected dynamically by JS -->
         </div>
 
-        <!-- Floating Directional Arrow + Message Layer -->
-        <div id="calloutOverlayLayer" class="pointer-events-none absolute inset-0 z-30">
+        <!-- Floating oval callout + dotted connector layer -->
+        <div id="calloutOverlayLayer" class="pointer-events-none absolute left-[6px] right-[6px] top-[26px] bottom-[6px] z-30 overflow-hidden">
           <!-- Dynamic directional arrows & labels injected per step -->
         </div>
       </div>
@@ -471,39 +482,306 @@
         return;
       }
 
-      overlay.innerHTML = step.arrows.map((a) => {
-        const isCoral = a.tone === 'coral';
-        const pillBg = isCoral
-          ? 'bg-[#FF5A36] text-white border-[#FF5A36]'
-          : 'bg-[#0B6E5B] text-white border-[#0B6E5B]';
-        const arrowColor = isCoral ? 'text-[#FF5A36]' : 'text-[#0B6E5B]';
-
-        if (a.dir === 'right') {
+      overlay.classList.add('invisible');
+      overlay.innerHTML = '<svg id="calloutConnectors" class="absolute inset-0 z-0 h-full w-full" aria-hidden="true"></svg>'
+        + step.arrows.map((a, index) => {
+          const isCoral = a.tone === 'coral';
           return `
-            <div class="flex items-center gap-1.5 absolute ${a.posClass} anim-bounce-right">
-              <div class="px-2.5 py-1.5 rounded-xl shadow-lg border ${pillBg} text-right max-w-[150px]">
+            <div data-callout-index="${index}" class="callout-oval absolute left-0 top-0 z-10 text-white text-center ${step.id === 16 && index === 0 ? 'callout-top-left' : ''}" style="--callout-fill: ${isCoral ? '#b85f28' : '#183147'}">
+              <div class="callout-copy relative z-10">
                 <p class="text-[11px] font-bold leading-tight">${a.label}</p>
                 <p class="text-[10px] opacity-90 leading-tight mt-0.5">${a.sub}</p>
               </div>
-              <svg class="w-6 h-6 ${arrowColor} shrink-0 drop-shadow" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
-              </svg>
             </div>
           `;
-        }
+        }).join('');
 
-        return `
-          <div class="flex items-center gap-1.5 absolute ${a.posClass} anim-bounce-left">
-            <svg class="w-6 h-6 ${arrowColor} shrink-0 drop-shadow" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6l-6 6 6 6"/>
-            </svg>
-            <div class="px-2.5 py-1.5 rounded-xl shadow-lg border ${pillBg} text-left max-w-[154px]">
-              <p class="text-[11px] font-bold leading-tight">${a.label}</p>
-              <p class="text-[10px] opacity-90 leading-tight mt-0.5">${a.sub}</p>
-            </div>
-          </div>
-        `;
-      }).join('');
+      const alignCallouts = () => {
+        const overlayRect = overlay.getBoundingClientRect();
+        const callouts = [...overlay.querySelectorAll('[data-callout-index]')];
+        const targets = [...document.querySelectorAll('#phoneViewport .target-highlight')];
+        const connectorSvg = overlay.querySelector('#calloutConnectors');
+        if (!connectorSvg) return;
+
+        const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+        const occupied = [];
+        const paths = [];
+
+        const viewport = document.getElementById('phoneViewport');
+        const viewportRect = viewport ? viewport.getBoundingClientRect() : overlayRect;
+
+        const hasArea = (rect) => rect.width > 0 && rect.height > 0
+          && rect.right > overlayRect.left && rect.left < overlayRect.right
+          && rect.bottom > overlayRect.top && rect.top < overlayRect.bottom;
+        const overlapArea = (a, b) => {
+          const width = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+          const height = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+          return width * height;
+        };
+
+        // Treat visible text, controls, images and bordered/background cards as occupied.
+        // Callouts search every 8px gap for a position that does not overlap these regions.
+        const obstacles = [];
+        if (viewport) {
+          [...viewport.querySelectorAll('*')].forEach((element) => {
+            if (element.closest('svg')) return;
+            const rect = element.getBoundingClientRect();
+            if (!hasArea(rect)) return;
+            if (rect.height >= viewportRect.height - 40) return;
+
+            const style = getComputedStyle(element);
+            const hasText = element.children.length === 0 && element.textContent.trim();
+            const isControl = element.matches('button, input, select, textarea, [role="button"], label');
+            const isImage = element.matches('img, svg');
+            const hasBackground = style.backgroundColor !== 'rgba(0, 0, 0, 0)' && style.backgroundColor !== 'transparent';
+            const hasBorder = style.borderTopWidth !== '0px' || style.borderRightWidth !== '0px'
+              || style.borderBottomWidth !== '0px' || style.borderLeftWidth !== '0px';
+
+            if (hasText || isControl || isImage || (hasBackground && rect.height > 24) || hasBorder) {
+              obstacles.push({ rect, weight: isControl ? 100 : 50 });
+            }
+          });
+
+          // Reserve the wizard header and footer bands. Callouts should live
+          // in the content gap, never on the step title or navigation buttons.
+          const headerBands = [...viewport.querySelectorAll('[class*="border-b"]')]
+            .filter((element) => {
+              const rect = element.getBoundingClientRect();
+              return rect.top < viewportRect.top + 140 && rect.height > 25 && rect.height < 140;
+            });
+          const footerButtons = [...viewport.querySelectorAll('button')]
+            .filter((element) => {
+              const rect = element.getBoundingClientRect();
+              return rect.bottom > viewportRect.bottom - 105;
+            });
+          headerBands.forEach((element) => obstacles.push({
+            rect: element.getBoundingClientRect(),
+            weight: 100
+          }));
+          footerButtons.forEach((element) => obstacles.push({
+            rect: element.closest('div')?.getBoundingClientRect() || element.getBoundingClientRect(),
+            weight: 100
+          }));
+        }
+        targets.forEach((target) => obstacles.push({ rect: target.getBoundingClientRect(), weight: 100 }));
+
+        const connectorPolylines = [];
+        const bezierPoints = (start, control1, control2, end) => {
+          const points = [];
+          for (let sample = 0; sample <= 24; sample += 1) {
+            const t = sample / 24;
+            const inverse = 1 - t;
+            points.push({
+              x: inverse ** 3 * start.x + 3 * inverse ** 2 * t * control1.x
+                + 3 * inverse * t ** 2 * control2.x + t ** 3 * end.x,
+              y: inverse ** 3 * start.y + 3 * inverse ** 2 * t * control1.y
+                + 3 * inverse * t ** 2 * control2.y + t ** 3 * end.y
+            });
+          }
+          return points;
+        };
+        const pathsIntersect = (first, second) => {
+          const cross = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+          for (let i = 0; i < first.length - 1; i += 1) {
+            for (let j = 0; j < second.length - 1; j += 1) {
+              const a = first[i], b = first[i + 1], c = second[j], d = second[j + 1];
+              const abC = cross(a, b, c), abD = cross(a, b, d);
+              const cdA = cross(c, d, a), cdB = cross(c, d, b);
+              if (abC * abD <= 0 && cdA * cdB <= 0) return true;
+            }
+          }
+          return false;
+        };
+        const pathDistance = (first, second) => {
+          let minimum = Infinity;
+          first.forEach((point) => second.forEach((other) => {
+            minimum = Math.min(minimum, Math.hypot(point.x - other.x, point.y - other.y));
+          }));
+          return minimum;
+        };
+
+        callouts.forEach((callout, index) => {
+          const target = targets[index];
+          if (!target) return;
+
+          const targetRect = target.getBoundingClientRect();
+          const calloutRect = callout.getBoundingClientRect();
+          const maxLeft = Math.max(6, overlayRect.width - calloutRect.width - 6);
+          const maxTop = Math.max(6, overlayRect.height - calloutRect.height - 6);
+          const targetX = clamp(targetRect.left + targetRect.width / 2 - overlayRect.left, 0, overlayRect.width);
+          const targetY = clamp(targetRect.top + targetRect.height / 2 - overlayRect.top, 0, overlayRect.height);
+          let best = { left: 6, top: 6, score: Infinity };
+
+          for (let top = 6; top <= maxTop; top += 8) {
+            for (let left = 6; left <= maxLeft; left += 8) {
+              const candidate = {
+                left: overlayRect.left + left,
+                top: overlayRect.top + top,
+                right: overlayRect.left + left + calloutRect.width,
+                bottom: overlayRect.top + top + calloutRect.height
+              };
+              const area = calloutRect.width * calloutRect.height;
+              let score = Math.hypot(left + calloutRect.width / 2 - targetX, top + calloutRect.height / 2 - targetY)
+                / Math.hypot(overlayRect.width, overlayRect.height);
+
+              const targetTopInOverlay = clamp(targetRect.top - overlayRect.top, 0, overlayRect.height);
+              const targetBottomInOverlay = clamp(targetRect.bottom - overlayRect.top, 0, overlayRect.height);
+              const candidateTop = top;
+              const candidateBottom = top + calloutRect.height;
+
+              if (candidateTop >= targetBottomInOverlay + 12) {
+                // Prefer open space below the target when available.
+                score -= 0.35;
+              } else if (candidateBottom <= targetTopInOverlay - 12) {
+                score += 0.35;
+              }
+
+              obstacles.forEach(({ rect, weight }) => {
+                const overlap = overlapArea(candidate, rect);
+                score += overlap > 0
+                  ? 1000 + overlap / area * weight
+                  : 0;
+              });
+              occupied.forEach((box) => {
+                const overlap = overlapArea(candidate, box);
+                score += overlap > 0 ? 100000000 + overlap / area * 500 : 0;
+              });
+
+              if (score < best.score) best = { left, top, score };
+            }
+          }
+
+          if (step.id === 16) {
+            best.left = 6;
+            best.top = index === 0 ? clamp(62, 6, maxTop) : maxTop;
+          } else if (step.id === 15 && index === 0) {
+            best.left = maxLeft;
+            best.top = 6;
+          } else if (step.id === 14 && index === 1) {
+            best.left = Math.max(6, maxLeft - 38);
+            best.top = 6;
+          }
+
+          callout.style.left = `${best.left}px`;
+          callout.style.top = `${best.top}px`;
+          occupied.push({
+            left: overlayRect.left + best.left - 8,
+            top: overlayRect.top + best.top - 8,
+            right: overlayRect.left + best.left + calloutRect.width + 8,
+            bottom: overlayRect.top + best.top + calloutRect.height + 8
+          });
+        });
+
+        callouts.forEach((callout, index) => {
+          const target = targets[index];
+          if (!target) return;
+
+          const targetRect = target.getBoundingClientRect();
+          const calloutRect = callout.getBoundingClientRect();
+          // Start the connector in the geometric center of the oval.
+          // The callout itself sits above the SVG, so only the part outside
+          // the oval remains visible.
+          const startX = calloutRect.left + calloutRect.width / 2 - overlayRect.left;
+          const startY = calloutRect.top + calloutRect.height / 2 - overlayRect.top;
+          const targetX = clamp(targetRect.left + targetRect.width / 2 - overlayRect.left, 0, overlayRect.width);
+          const targetY = clamp(targetRect.top + targetRect.height / 2 - overlayRect.top, 0, overlayRect.height);
+          const endX = clamp(targetX, 0, overlayRect.width);
+          const endY = clamp(targetY, 0, overlayRect.height);
+          const start = { x: startX, y: startY };
+          const end = { x: endX, y: endY };
+          const deltaX = endX - startX;
+          const deltaY = endY - startY;
+          const distance = Math.max(1, Math.hypot(deltaX, deltaY));
+          const normalX = -deltaY / distance;
+          const normalY = deltaX / distance;
+          let bestCurve = null;
+          let bestCurveScore = Infinity;
+          const otherCalloutBoxes = callouts
+            .filter((_, otherIndex) => otherIndex !== index)
+            .map((otherCallout) => {
+              const rect = otherCallout.getBoundingClientRect();
+              return {
+                left: rect.left - overlayRect.left,
+                top: rect.top - overlayRect.top,
+                right: rect.right - overlayRect.left,
+                bottom: rect.bottom - overlayRect.top
+              };
+            });
+
+          // Choose a curved route with clear separation from other connectors
+          // and callouts.
+          [-150, -120, -90, -65, -42, -24, 24, 42, 65, 90, 120, 150].forEach((offset) => {
+            const control1 = {
+              x: clamp(startX + deltaX / 3 + normalX * offset, 4, overlayRect.width - 4),
+              y: clamp(startY + deltaY / 3 + normalY * offset, 4, overlayRect.height - 4)
+            };
+            const control2 = {
+              x: clamp(startX + deltaX * 2 / 3 + normalX * offset, 4, overlayRect.width - 4),
+              y: clamp(startY + deltaY * 2 / 3 + normalY * offset, 4, overlayRect.height - 4)
+            };
+            const points = bezierPoints(start, control1, control2, end);
+            const crossings = connectorPolylines.filter((existing) => pathsIntersect(points, existing)).length;
+            const nearestPath = connectorPolylines.length
+              ? Math.min(...connectorPolylines.map((existing) => pathDistance(points, existing)))
+              : Infinity;
+            const clearancePenalty = Math.max(0, 56 - nearestPath) * 40;
+            const nearestOval = otherCalloutBoxes.length
+              ? Math.min(...otherCalloutBoxes.flatMap((box) => points.map((point) => {
+                const dx = Math.max(box.left - point.x, 0, point.x - box.right);
+                const dy = Math.max(box.top - point.y, 0, point.y - box.bottom);
+                return Math.hypot(dx, dy);
+              })))
+              : Infinity;
+            const ovalPenalty = Math.max(0, 24 - nearestOval) * 100;
+            const curveLength = points.slice(1).reduce((total, point, pointIndex) => {
+              const previous = points[pointIndex];
+              return total + Math.hypot(point.x - previous.x, point.y - previous.y);
+            }, 0);
+            const reviewConnectorBias = step.id === 15 && index === 1
+              ? Math.abs(offset + 90) * 2
+              : 0;
+            const rentConnectorBias = step.id === 13
+              ? Math.abs(offset - 120) * 8
+              : 0;
+            const score = crossings * 100000 + clearancePenalty + ovalPenalty
+              + reviewConnectorBias + rentConnectorBias + curveLength + Math.abs(offset) * 0.15;
+            if (score < bestCurveScore) {
+              bestCurveScore = score;
+              bestCurve = { control1, control2, points };
+            }
+          });
+
+          connectorPolylines.push(bestCurve.points);
+          const color = step.arrows[index].tone === 'coral' ? '#b85f28' : '#183147';
+          const path = `M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${bestCurve.control1.x.toFixed(1)} ${bestCurve.control1.y.toFixed(1)}, ${bestCurve.control2.x.toFixed(1)} ${bestCurve.control2.y.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+
+          paths.push(`
+            <defs>
+              <marker id="callout-arrow-${index}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M1 1L7 4L1 7" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </marker>
+            </defs>
+            <path class="callout-connector" d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="0.1 6" stroke-linecap="round" marker-end="url(#callout-arrow-${index})"/>
+          `);
+        });
+
+        connectorSvg.setAttribute('viewBox', `0 0 ${overlayRect.width} ${overlayRect.height}`);
+        connectorSvg.innerHTML = paths.join('');
+      };
+
+      setTimeout(() => {
+        if (overlay.isConnected) {
+          alignCallouts();
+          overlay.classList.remove('invisible');
+        }
+      }, 600);
+
+      const viewport = document.getElementById('phoneViewport');
+      if (viewport && !viewport.dataset.calloutReflowAttached) {
+        viewport.dataset.calloutReflowAttached = 'true';
+        viewport.addEventListener('scroll', alignCallouts, { passive: true });
+        window.addEventListener('resize', alignCallouts);
+      }
     }
 
     /**
