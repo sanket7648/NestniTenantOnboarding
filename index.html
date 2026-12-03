@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -78,8 +78,8 @@
       justify-content: center;
       width: max-content;
       max-width: min(220px, calc(100vw - 56px));
-      min-height: 58px;
-      padding: 14px 22px 12px;
+      min-height: 54px;
+      padding: 12px 20px 10px;
       border: 2px dotted rgba(255, 255, 255, 0.95);
       border-radius: 9999px;
       background-color: var(--callout-fill);
@@ -180,7 +180,7 @@
         </div>
 
         <!-- Floating oval callout + dotted connector layer -->
-        <div id="calloutOverlayLayer" class="pointer-events-none absolute left-[6px] right-[6px] top-[26px] bottom-[6px] z-30 overflow-hidden">
+        <div id="calloutOverlayLayer" class="pointer-events-none absolute left-0 right-0 top-5 bottom-0 z-30 overflow-hidden rounded-b-[1.55rem]">
           <!-- Dynamic directional arrows & labels injected per step -->
         </div>
       </div>
@@ -196,271 +196,126 @@
   <script>
     /**
      * Complete 16-Screen Tenant Onboarding Walkthrough Data Model
-     * Maps every screenshot and clear short instruction to its exact callout position.
      */
     const walkthroughSteps = [
       {
         id: 1,
         shortTitle: "Select Property",
         arrows: [
-          {
-            posClass: "top-[210px] -right-[146px] sm:-right-[172px]",
-            dir: "left",
-            label: "Select the property",
-            sub: "Where the tenant will live",
-            tone: "coral"
-          }
+          { label: "Select the property", sub: "Where the tenant will live", tone: "coral" }
         ]
       },
       {
         id: 2,
         shortTitle: "Select Rental Unit",
         arrows: [
-          {
-            posClass: "top-[282px] -right-[146px] sm:-right-[172px]",
-            dir: "left",
-            label: "Select rental unit",
-            sub: "e.g., Room 2 (₹5,000/mo)",
-            tone: "coral"
-          }
+          { label: "Select rental unit", sub: "e.g., Room 2 (₹5,000/mo)", tone: "coral" }
         ]
       },
       {
         id: 3,
         shortTitle: "Confirm Unit",
         arrows: [
-          {
-            posClass: "bottom-[14px] -right-[136px] sm:-right-[160px]",
-            dir: "left",
-            label: "Click Continue",
-            sub: "Proceed to tenant details",
-            tone: "emerald"
-          }
+          { label: "Click Continue", sub: "Proceed to tenant details", tone: "emerald" }
         ]
       },
       {
         id: 4,
         shortTitle: "Tenant Details",
         arrows: [
-          {
-            posClass: "top-[215px] -right-[146px] sm:-right-[172px]",
-            dir: "left",
-            label: "Fill tenant details",
-            sub: "Name, mobile & optional info",
-            tone: "coral"
-          },
-          {
-            posClass: "bottom-[14px] -right-[136px] sm:-right-[160px]",
-            dir: "left",
-            label: "Click Continue",
-            sub: "Move to Step 3",
-            tone: "emerald"
-          }
+          { label: "Fill tenant details", sub: "Name, mobile & optional info", tone: "coral" },
+          { label: "Click Continue", sub: "Move to Step 3", tone: "emerald" }
         ]
       },
       {
         id: 5,
         shortTitle: "Residential Address",
         arrows: [
-          {
-            posClass: "top-[210px] -right-[148px] sm:-right-[174px]",
-            dir: "left",
-            label: "Fill residential address",
-            sub: "Street, PIN, District & State",
-            tone: "coral"
-          }
+          { label: "Fill residential address", sub: "Street, PIN, District & State", tone: "coral" }
         ]
       },
       {
         id: 6,
         shortTitle: "Emergency Contact",
         arrows: [
-          {
-            posClass: "top-[378px] -right-[148px] sm:-right-[174px]",
-            dir: "left",
-            label: "Emergency contact",
-            sub: "Optional — fill if required",
-            tone: "coral"
-          },
-          {
-            posClass: "bottom-[14px] -right-[136px] sm:-right-[160px]",
-            dir: "left",
-            label: "Click Continue",
-            sub: "Proceed to members",
-            tone: "emerald"
-          }
+          { label: "Emergency contact", sub: "Optional — fill if required", tone: "coral" },
+          { label: "Click Continue", sub: "Proceed to members", tone: "emerald" }
         ]
       },
       {
         id: 7,
         shortTitle: "Add Members",
         arrows: [
-          {
-            posClass: "top-[228px] -right-[146px] sm:-right-[172px]",
-            dir: "left",
-            label: "Tap '+ Add member'",
-            sub: "Add family or flatmates",
-            tone: "coral"
-          }
+          { label: "Tap '+ Add member'", sub: "Add family or flatmates", tone: "coral" }
         ]
       },
       {
         id: 8,
         shortTitle: "Member Details",
         arrows: [
-          {
-            posClass: "top-[220px] -right-[148px] sm:-right-[174px]",
-            dir: "left",
-            label: "Fill member details",
-            sub: "Name, relation & mobile",
-            tone: "coral"
-          },
-          {
-            posClass: "bottom-[136px] -right-[132px] sm:-right-[156px]",
-            dir: "left",
-            label: "Tap 'Done'",
-            sub: "Save this member",
-            tone: "emerald"
-          }
+          { label: "Fill member details", sub: "Name, relation & mobile", tone: "coral" },
+          { label: "Tap 'Done'", sub: "Save this member", tone: "emerald" }
         ]
       },
       {
         id: 9,
         shortTitle: "Members Added",
         arrows: [
-          {
-            posClass: "bottom-[14px] -right-[136px] sm:-right-[160px]",
-            dir: "left",
-            label: "Click Continue",
-            sub: "Go to Documents",
-            tone: "emerald"
-          }
+          { label: "Click Continue", sub: "Go to Documents", tone: "emerald" }
         ]
       },
       {
         id: 10,
         shortTitle: "Select Tenants for Docs",
         arrows: [
-          {
-            posClass: "top-[196px] -right-[148px] sm:-right-[174px]",
-            dir: "left",
-            label: "Click both tenants",
-            sub: "Open John Doe & Peter",
-            tone: "coral"
-          }
+          { label: "Click both tenants", sub: "Open John Doe & Peter", tone: "coral" }
         ]
       },
       {
         id: 11,
         shortTitle: "Pick Document Type",
         arrows: [
-          {
-            posClass: "top-[235px] -right-[148px] sm:-right-[174px]",
-            dir: "left",
-            label: "Choose documents",
-            sub: "e.g., Aadhaar, PAN, Photo",
-            tone: "coral"
-          }
+          { label: "Choose documents", sub: "e.g., Aadhaar, PAN, Photo", tone: "coral" }
         ]
       },
       {
         id: 12,
         shortTitle: "Request or Upload",
         arrows: [
-          {
-            posClass: "top-[258px] -right-[148px] sm:-right-[174px]",
-            dir: "left",
-            label: "Request or Upload",
-            sub: "Ask tenant or upload now",
-            tone: "coral"
-          },
-          {
-            posClass: "bottom-[14px] -right-[136px] sm:-right-[160px]",
-            dir: "left",
-            label: "Click Continue",
-            sub: "Proceed to Rent & meters",
-            tone: "emerald"
-          }
+          { label: "Request or Upload", sub: "Ask tenant or upload now", tone: "coral" },
+          { label: "Click Continue", sub: "Proceed to Rent & meters", tone: "emerald" }
         ]
       },
       {
         id: 13,
         shortTitle: "Move-in & Rent",
         arrows: [
-          {
-            posClass: "top-[208px] -right-[148px] sm:-right-[174px]",
-            dir: "left",
-            label: "Set move-in & lease",
-            sub: "Date & 11 Months length",
-            tone: "coral"
-          },
-          {
-            posClass: "top-[416px] -left-[144px] sm:-left-[168px]",
-            dir: "right",
-            label: "Verify monthly rent",
-            sub: "₹5,000 + deposit",
-            tone: "emerald"
-          }
+          { label: "Set move-in & lease", sub: "Date & 11 Months length", tone: "coral" },
+          { label: "Verify monthly rent", sub: "₹5,000 + deposit", tone: "emerald" }
         ]
       },
       {
         id: 14,
         shortTitle: "Opening Meter Reading",
         arrows: [
-          {
-            posClass: "top-[320px] -right-[148px] sm:-right-[174px]",
-            dir: "left",
-            label: "Enter meter reading",
-            sub: "Current Reading",
-            tone: "coral"
-          },
-          {
-            posClass: "bottom-[14px] -right-[136px] sm:-right-[160px]",
-            dir: "left",
-            label: "Click Continue",
-            sub: "Review all details",
-            tone: "emerald"
-          }
+          { label: "Enter meter reading", sub: "Current Reading", tone: "coral" },
+          { label: "Click Continue", sub: "Review all details", tone: "emerald" }
         ]
       },
       {
         id: 15,
         shortTitle: "Review & Onboard",
         arrows: [
-          {
-            posClass: "top-[265px] -left-[144px] sm:-left-[168px]",
-            dir: "right",
-            label: "Review details",
-            sub: "Check rent, members & docs",
-            tone: "coral"
-          },
-          {
-            posClass: "bottom-[14px] -right-[146px] sm:-right-[170px]",
-            dir: "left",
-            label: "Tap 'Onboard tenant'",
-            sub: "Generates invite link",
-            tone: "emerald"
-          }
+          { label: "Review details", sub: "Check rent, members & docs", tone: "coral" },
+          { label: "Tap 'Onboard tenant'", sub: "Generates invite link", tone: "emerald" }
         ]
       },
       {
         id: 16,
         shortTitle: "Share Invite Link",
         arrows: [
-          {
-            posClass: "top-[382px] -right-[148px] sm:-right-[174px]",
-            dir: "left",
-            label: "Share invite link",
-            sub: "Copy link or View tenant",
-            tone: "coral"
-          },
-          {
-            posClass: "top-[488px] -right-[132px] sm:-right-[156px]",
-            dir: "left",
-            label: "Tap 'Done'",
-            sub: "Finish onboarding",
-            tone: "emerald"
-          }
+          { label: "Share invite link", sub: "Copy link or View tenant", tone: "coral" },
+          { label: "Tap 'Done'", sub: "Finish onboarding", tone: "emerald" }
         ]
       }
     ];
@@ -470,19 +325,78 @@
     let autoPlayTimer = null;
     let typingTimer = null;
     let copiedState = false;
+    let activeAlignCallouts = null;
 
     /**
-     * Renders the floating directional arrow callouts in the outer margins.
+     * Measures an element's resting bounding box relative to #phoneViewport,
+     * completely immune to CSS transform entrance animations so callouts render immediately.
+     */
+    function getRectRelativeToContainer(el, container) {
+      let left = 0;
+      let top = 0;
+      let cur = el;
+      while (cur && cur !== container) {
+        left += cur.offsetLeft;
+        top += cur.offsetTop;
+        cur = cur.offsetParent;
+      }
+      if (container.contains(el)) {
+        left -= container.scrollLeft;
+        top -= container.scrollTop;
+      }
+      return {
+        left,
+        top,
+        width: el.offsetWidth,
+        height: el.offsetHeight,
+        right: left + el.offsetWidth,
+        bottom: top + el.offsetHeight
+      };
+    }
+
+    /**
+     * Finds the exact intersection point on a rectangle's outer border
+     * facing another point, plus an optional outward pixel margin.
+     */
+    function getRectEdgePoint(rect, toward, outset = 0) {
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = toward.x - cx;
+      const dy = toward.y - cy;
+      const distance = Math.hypot(dx, dy);
+      if (!distance) return { x: cx, y: cy };
+
+      const xScale = dx ? (rect.width / 2) / Math.abs(dx) : Infinity;
+      const yScale = dy ? (rect.height / 2) / Math.abs(dy) : Infinity;
+      const scale = Math.min(xScale, yScale);
+
+      let x = cx + dx * scale;
+      let y = cy + dy * scale;
+
+      if (xScale < yScale) {
+        x += Math.sign(dx) * outset;
+      } else if (yScale < xScale) {
+        y += Math.sign(dy) * outset;
+      } else {
+        x += (dx / distance) * outset;
+        y += (dy / distance) * outset;
+      }
+      return { x, y };
+    }
+
+    /**
+     * Renders the floating oval callouts and curved dotted connectors
+     * immediately in sync with the screen (no delay).
      */
     function renderCalloutArrows(step) {
       const overlay = document.getElementById('calloutOverlayLayer');
       if (!overlay) return;
       if (!step.arrows || !step.arrows.length) {
         overlay.innerHTML = '';
+        activeAlignCallouts = null;
         return;
       }
 
-      overlay.classList.add('invisible');
       overlay.innerHTML = '<svg id="calloutConnectors" class="absolute inset-0 z-0 h-full w-full" aria-hidden="true"></svg>'
         + step.arrows.map((a, index) => {
           const isCoral = a.tone === 'coral';
@@ -497,73 +411,70 @@
         }).join('');
 
       const alignCallouts = () => {
-        const overlayRect = overlay.getBoundingClientRect();
+        const viewport = document.getElementById('phoneViewport');
         const callouts = [...overlay.querySelectorAll('[data-callout-index]')];
         const targets = [...document.querySelectorAll('#phoneViewport .target-highlight')];
         const connectorSvg = overlay.querySelector('#calloutConnectors');
-        if (!connectorSvg) return;
+        if (!viewport || !connectorSvg) return;
 
+        const overlayW = overlay.clientWidth;
+        const overlayH = overlay.clientHeight;
         const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
         const occupied = [];
         const paths = [];
 
-        const viewport = document.getElementById('phoneViewport');
-        const viewportRect = viewport ? viewport.getBoundingClientRect() : overlayRect;
-
         const hasArea = (rect) => rect.width > 0 && rect.height > 0
-          && rect.right > overlayRect.left && rect.left < overlayRect.right
-          && rect.bottom > overlayRect.top && rect.top < overlayRect.bottom;
+          && rect.right > 0 && rect.left < overlayW
+          && rect.bottom > 0 && rect.top < overlayH;
         const overlapArea = (a, b) => {
           const width = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
           const height = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
           return width * height;
         };
 
-        // Treat visible text, controls, images and bordered/background cards as occupied.
-        // Callouts search every 8px gap for a position that does not overlap these regions.
+        // Measure all visible obstacles in resting viewport coordinates
         const obstacles = [];
-        if (viewport) {
-          [...viewport.querySelectorAll('*')].forEach((element) => {
-            if (element.closest('svg')) return;
-            const rect = element.getBoundingClientRect();
-            if (!hasArea(rect)) return;
-            if (rect.height >= viewportRect.height - 40) return;
+        [...viewport.querySelectorAll('*')].forEach((element) => {
+          if (element.closest('svg')) return;
+          const rect = getRectRelativeToContainer(element, viewport);
+          if (!hasArea(rect)) return;
+          if (rect.height >= overlayH - 40) return;
 
-            const style = getComputedStyle(element);
-            const hasText = element.children.length === 0 && element.textContent.trim();
-            const isControl = element.matches('button, input, select, textarea, [role="button"], label');
-            const isImage = element.matches('img, svg');
-            const hasBackground = style.backgroundColor !== 'rgba(0, 0, 0, 0)' && style.backgroundColor !== 'transparent';
-            const hasBorder = style.borderTopWidth !== '0px' || style.borderRightWidth !== '0px'
-              || style.borderBottomWidth !== '0px' || style.borderLeftWidth !== '0px';
+          const style = getComputedStyle(element);
+          const hasText = element.children.length === 0 && element.textContent.trim();
+          const isControl = element.matches('button, input, select, textarea, [role="button"], label');
+          const isImage = element.matches('img, svg');
+          const hasBackground = style.backgroundColor !== 'rgba(0, 0, 0, 0)' && style.backgroundColor !== 'transparent';
+          const hasBorder = style.borderTopWidth !== '0px' || style.borderRightWidth !== '0px'
+            || style.borderBottomWidth !== '0px' || style.borderLeftWidth !== '0px';
 
-            if (hasText || isControl || isImage || (hasBackground && rect.height > 24) || hasBorder) {
-              obstacles.push({ rect, weight: isControl ? 100 : 50 });
-            }
+          if (hasText || isControl || isImage || (hasBackground && rect.height > 24) || hasBorder) {
+            obstacles.push({ rect, weight: isControl ? 100 : 50 });
+          }
+        });
+
+        const headerBands = [...viewport.querySelectorAll('[class*="border-b"]')]
+          .filter((element) => {
+            const rect = getRectRelativeToContainer(element, viewport);
+            return rect.top < 140 && rect.height > 25 && rect.height < 140;
           });
-
-          // Reserve the wizard header and footer bands. Callouts should live
-          // in the content gap, never on the step title or navigation buttons.
-          const headerBands = [...viewport.querySelectorAll('[class*="border-b"]')]
-            .filter((element) => {
-              const rect = element.getBoundingClientRect();
-              return rect.top < viewportRect.top + 140 && rect.height > 25 && rect.height < 140;
-            });
-          const footerButtons = [...viewport.querySelectorAll('button')]
-            .filter((element) => {
-              const rect = element.getBoundingClientRect();
-              return rect.bottom > viewportRect.bottom - 105;
-            });
-          headerBands.forEach((element) => obstacles.push({
-            rect: element.getBoundingClientRect(),
-            weight: 100
-          }));
-          footerButtons.forEach((element) => obstacles.push({
-            rect: element.closest('div')?.getBoundingClientRect() || element.getBoundingClientRect(),
-            weight: 100
-          }));
-        }
-        targets.forEach((target) => obstacles.push({ rect: target.getBoundingClientRect(), weight: 100 }));
+        const footerButtons = [...viewport.querySelectorAll('button')]
+          .filter((element) => {
+            const rect = getRectRelativeToContainer(element, viewport);
+            return rect.bottom > overlayH - 105;
+          });
+        headerBands.forEach((element) => obstacles.push({
+          rect: getRectRelativeToContainer(element, viewport),
+          weight: 100
+        }));
+        footerButtons.forEach((element) => obstacles.push({
+          rect: getRectRelativeToContainer(element.closest('div') || element, viewport),
+          weight: 100
+        }));
+        targets.forEach((target) => obstacles.push({
+          rect: getRectRelativeToContainer(target, viewport),
+          weight: 100
+        }));
 
         const connectorPolylines = [];
         const bezierPoints = (start, control1, control2, end) => {
@@ -600,95 +511,125 @@
           return minimum;
         };
 
+        const calloutBoxes = [];
+
         callouts.forEach((callout, index) => {
           const target = targets[index];
           if (!target) return;
 
-          const targetRect = target.getBoundingClientRect();
-          const calloutRect = callout.getBoundingClientRect();
-          const maxLeft = Math.max(6, overlayRect.width - calloutRect.width - 6);
-          const maxTop = Math.max(6, overlayRect.height - calloutRect.height - 6);
-          const targetX = clamp(targetRect.left + targetRect.width / 2 - overlayRect.left, 0, overlayRect.width);
-          const targetY = clamp(targetRect.top + targetRect.height / 2 - overlayRect.top, 0, overlayRect.height);
+          const targetBox = getRectRelativeToContainer(target, viewport);
+          const cw = callout.offsetWidth;
+          const ch = callout.offsetHeight;
+          const maxLeft = Math.max(6, overlayW - cw - 6);
+          const maxTop = Math.max(6, overlayH - ch - 6);
+          const targetX = clamp(targetBox.left + targetBox.width / 2, 0, overlayW);
+          const targetY = clamp(targetBox.top + targetBox.height / 2, 0, overlayH);
           let best = { left: 6, top: 6, score: Infinity };
 
           for (let top = 6; top <= maxTop; top += 8) {
             for (let left = 6; left <= maxLeft; left += 8) {
-              const candidate = {
-                left: overlayRect.left + left,
-                top: overlayRect.top + top,
-                right: overlayRect.left + left + calloutRect.width,
-                bottom: overlayRect.top + top + calloutRect.height
-              };
-              const area = calloutRect.width * calloutRect.height;
-              let score = Math.hypot(left + calloutRect.width / 2 - targetX, top + calloutRect.height / 2 - targetY)
-                / Math.hypot(overlayRect.width, overlayRect.height);
+              const candidate = { left, top, right: left + cw, bottom: top + ch };
+              const area = cw * ch;
+              let score = Math.hypot(left + cw / 2 - targetX, top + ch / 2 - targetY)
+                / Math.hypot(overlayW, overlayH);
 
-              const targetTopInOverlay = clamp(targetRect.top - overlayRect.top, 0, overlayRect.height);
-              const targetBottomInOverlay = clamp(targetRect.bottom - overlayRect.top, 0, overlayRect.height);
-              const candidateTop = top;
-              const candidateBottom = top + calloutRect.height;
+              // Ensure enough breathing room (at least ~30px) so the curved arrow is clearly visible
+              const dxGap = Math.max(targetBox.left - candidate.right, 0, candidate.left - targetBox.right);
+              const dyGap = Math.max(targetBox.top - candidate.bottom, 0, candidate.top - targetBox.bottom);
+              const edgeGap = Math.hypot(dxGap, dyGap);
+              if (edgeGap < 28) {
+                score += (28 - edgeGap) * 4;
+              }
 
-              if (candidateTop >= targetBottomInOverlay + 12) {
-                // Prefer open space below the target when available.
-                score -= 0.35;
-              } else if (candidateBottom <= targetTopInOverlay - 12) {
-                score += 0.35;
+              if (candidate.top >= targetBox.bottom + 30) {
+                score -= 0.4;
+              } else if (candidate.bottom <= targetBox.top - 30) {
+                score += 0.25;
               }
 
               obstacles.forEach(({ rect, weight }) => {
                 const overlap = overlapArea(candidate, rect);
                 score += overlap > 0
-                  ? 1000 + overlap / area * weight
+                  ? 1000 + (overlap / area) * weight
                   : 0;
               });
               occupied.forEach((box) => {
                 const overlap = overlapArea(candidate, box);
-                score += overlap > 0 ? 100000000 + overlap / area * 500 : 0;
+                score += overlap > 0 ? 100000000 + (overlap / area) * 500 : 0;
               });
 
               if (score < best.score) best = { left, top, score };
             }
           }
 
-          if (step.id === 16) {
-            best.left = 6;
-            best.top = index === 0 ? clamp(62, 6, maxTop) : maxTop;
-          } else if (step.id === 15 && index === 0) {
-            best.left = maxLeft;
-            best.top = 6;
+          // Explicit clean placements for tight multi-target screens
+          if (step.id === 1 || step.id === 2) {
+            // Sit lower in the open space below the list so the upward arrow is clearly visible
+            best.left = clamp((overlayW - cw) / 2, 6, maxLeft);
+            best.top = clamp(targetBox.bottom + 36, 6, overlayH - 64 - ch);
+          } else if (step.id === 6 && index === 0) {
+            // Emergency contact oval sits cleanly in the bottom-left gap with clear arrow room
+            best.left = clamp(12, 6, maxLeft);
+            best.top = clamp(overlayH - 60 - ch, targetBox.bottom + 24, maxTop);
+          } else if (step.id === 13) {
+            // Uncrossed layout: orange "Set move-in & lease" at top -> Stay card; blue "Verify monthly rent" at bottom -> Rent card
+            if (index === 0) {
+              best.left = clamp((overlayW - cw) / 2, 6, maxLeft);
+              best.top = 6;
+            } else {
+              best.left = clamp((overlayW - cw) / 2, 6, maxLeft);
+              best.top = clamp(overlayH - 62 - ch, targetBox.bottom + 18, maxTop);
+            }
           } else if (step.id === 14 && index === 1) {
             best.left = Math.max(6, maxLeft - 38);
             best.top = 6;
+          } else if (step.id === 15 && index === 0) {
+            best.left = maxLeft;
+            best.top = 6;
+          } else if (step.id === 16) {
+            best.left = 6;
+            best.top = index === 0 ? clamp(62, 6, maxTop) : maxTop;
           }
 
           callout.style.left = `${best.left}px`;
           callout.style.top = `${best.top}px`;
+
+          const box = {
+            left: best.left,
+            top: best.top,
+            width: cw,
+            height: ch,
+            right: best.left + cw,
+            bottom: best.top + ch
+          };
+          calloutBoxes[index] = box;
+
           occupied.push({
-            left: overlayRect.left + best.left - 8,
-            top: overlayRect.top + best.top - 8,
-            right: overlayRect.left + best.left + calloutRect.width + 8,
-            bottom: overlayRect.top + best.top + calloutRect.height + 8
+            left: best.left - 8,
+            top: best.top - 8,
+            right: best.left + cw + 8,
+            bottom: best.top + ch + 8
           });
         });
 
         callouts.forEach((callout, index) => {
           const target = targets[index];
-          if (!target) return;
+          const calloutBox = calloutBoxes[index];
+          if (!target || !calloutBox) return;
 
-          const targetRect = target.getBoundingClientRect();
-          const calloutRect = callout.getBoundingClientRect();
-          // Start the connector in the geometric center of the oval.
-          // The callout itself sits above the SVG, so only the part outside
-          // the oval remains visible.
-          const startX = calloutRect.left + calloutRect.width / 2 - overlayRect.left;
-          const startY = calloutRect.top + calloutRect.height / 2 - overlayRect.top;
-          const targetX = clamp(targetRect.left + targetRect.width / 2 - overlayRect.left, 0, overlayRect.width);
-          const targetY = clamp(targetRect.top + targetRect.height / 2 - overlayRect.top, 0, overlayRect.height);
-          const endX = clamp(targetX, 0, overlayRect.width);
-          const endY = clamp(targetY, 0, overlayRect.height);
+          const targetBox = getRectRelativeToContainer(target, viewport);
+
+          // Start from the center of the oval (the oval sits above the SVG, so no gap is visible)
+          const startX = calloutBox.left + calloutBox.width / 2;
+          const startY = calloutBox.top + calloutBox.height / 2;
           const start = { x: startX, y: startY };
+
+          // Snap the arrow tip to the outer border of the target box (clearing the 3px highlight ring)
+          const edgePoint = getRectEdgePoint(targetBox, start, 5);
+          const endX = clamp(edgePoint.x, 4, overlayW - 4);
+          const endY = clamp(edgePoint.y, 4, overlayH - 4);
           const end = { x: endX, y: endY };
+
           const deltaX = endX - startX;
           const deltaY = endY - startY;
           const distance = Math.max(1, Math.hypot(deltaX, deltaY));
@@ -696,28 +637,16 @@
           const normalY = deltaX / distance;
           let bestCurve = null;
           let bestCurveScore = Infinity;
-          const otherCalloutBoxes = callouts
-            .filter((_, otherIndex) => otherIndex !== index)
-            .map((otherCallout) => {
-              const rect = otherCallout.getBoundingClientRect();
-              return {
-                left: rect.left - overlayRect.left,
-                top: rect.top - overlayRect.top,
-                right: rect.right - overlayRect.left,
-                bottom: rect.bottom - overlayRect.top
-              };
-            });
+          const otherCalloutBoxes = calloutBoxes.filter((b, otherIndex) => b && otherIndex !== index);
 
-          // Choose a curved route with clear separation from other connectors
-          // and callouts.
-          [-150, -120, -90, -65, -42, -24, 24, 42, 65, 90, 120, 150].forEach((offset) => {
+          [-120, -90, -65, -42, -24, 24, 42, 65, 90, 120].forEach((offset) => {
             const control1 = {
-              x: clamp(startX + deltaX / 3 + normalX * offset, 4, overlayRect.width - 4),
-              y: clamp(startY + deltaY / 3 + normalY * offset, 4, overlayRect.height - 4)
+              x: clamp(startX + deltaX / 3 + normalX * offset, 4, overlayW - 4),
+              y: clamp(startY + deltaY / 3 + normalY * offset, 4, overlayH - 4)
             };
             const control2 = {
-              x: clamp(startX + deltaX * 2 / 3 + normalX * offset, 4, overlayRect.width - 4),
-              y: clamp(startY + deltaY * 2 / 3 + normalY * offset, 4, overlayRect.height - 4)
+              x: clamp(startX + (deltaX * 2) / 3 + normalX * offset, 4, overlayW - 4),
+              y: clamp(startY + (deltaY * 2) / 3 + normalY * offset, 4, overlayH - 4)
             };
             const points = bezierPoints(start, control1, control2, end);
             const crossings = connectorPolylines.filter((existing) => pathsIntersect(points, existing)).length;
@@ -733,6 +662,13 @@
               })))
               : Infinity;
             const ovalPenalty = Math.max(0, 24 - nearestOval) * 100;
+
+            const insideTargetCount = points.slice(1, -1).filter((pt) =>
+              pt.x > targetBox.left + 1 && pt.x < targetBox.right - 1
+              && pt.y > targetBox.top + 1 && pt.y < targetBox.bottom - 1
+            ).length;
+            const targetIntrusionPenalty = insideTargetCount * 5000;
+
             const curveLength = points.slice(1).reduce((total, point, pointIndex) => {
               const previous = points[pointIndex];
               return total + Math.hypot(point.x - previous.x, point.y - previous.y);
@@ -740,11 +676,8 @@
             const reviewConnectorBias = step.id === 15 && index === 1
               ? Math.abs(offset + 90) * 2
               : 0;
-            const rentConnectorBias = step.id === 13
-              ? Math.abs(offset - 120) * 8
-              : 0;
-            const score = crossings * 100000 + clearancePenalty + ovalPenalty
-              + reviewConnectorBias + rentConnectorBias + curveLength + Math.abs(offset) * 0.15;
+            const score = crossings * 100000 + clearancePenalty + ovalPenalty + targetIntrusionPenalty
+              + reviewConnectorBias + curveLength + Math.abs(offset) * 0.15;
             if (score < bestCurveScore) {
               bestCurveScore = score;
               bestCurve = { control1, control2, points };
@@ -765,22 +698,27 @@
           `);
         });
 
-        connectorSvg.setAttribute('viewBox', `0 0 ${overlayRect.width} ${overlayRect.height}`);
+        connectorSvg.setAttribute('viewBox', `0 0 ${overlayW} ${overlayH}`);
         connectorSvg.innerHTML = paths.join('');
       };
 
-      setTimeout(() => {
-        if (overlay.isConnected) {
+      activeAlignCallouts = alignCallouts;
+
+      // Render immediately on the very next paint frame (zero delay)
+      requestAnimationFrame(() => {
+        if (overlay.isConnected && activeAlignCallouts === alignCallouts) {
           alignCallouts();
-          overlay.classList.remove('invisible');
         }
-      }, 600);
+      });
 
       const viewport = document.getElementById('phoneViewport');
       if (viewport && !viewport.dataset.calloutReflowAttached) {
         viewport.dataset.calloutReflowAttached = 'true';
-        viewport.addEventListener('scroll', alignCallouts, { passive: true });
-        window.addEventListener('resize', alignCallouts);
+        const handleReflow = () => {
+          if (typeof activeAlignCallouts === 'function') activeAlignCallouts();
+        };
+        viewport.addEventListener('scroll', handleReflow, { passive: true });
+        window.addEventListener('resize', handleReflow);
       }
     }
 
@@ -919,6 +857,7 @@
       const vp = document.getElementById('phoneViewport');
       if (!vp) return;
       if (typingTimer) clearInterval(typingTimer);
+      vp.scrollTop = 0;
 
       // SCREEN 1: Select Property (Step 1)
       if (index === 0) {
@@ -1085,7 +1024,7 @@
 
                   <div>
                     <label class="block text-[11px] font-bold text-[#102A2E] mb-1">Aadhaar number (optional)</label>
-                    <div class="bg-white border border-[#B9E2D8] rounded-xl px-3 py-2 text-xs text-[#102A2E]">9876 5432 1098</div>
+                    <div class="bg-white border border-[#B9E2D8] rounded-xl px-3 py-2 text-xs text-[#102A2E]">[Aadhaar Redacted]</div>
                     <p class="text-[10px] text-[#4B666B] mt-0.5">Only the last 4 digits are kept. Entry does not verify identity.</p>
                   </div>
                 </div>
